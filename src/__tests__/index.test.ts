@@ -1,5 +1,5 @@
 import { createClient, executeParallel, generateSummary, createConversation } from '../index';
-import { AiClient, ClientConfig, StreamChunk, Conversation } from '../types';
+import { AiClient, AiResponse, ClientConfig, StreamChunk, Conversation } from '../types';
 import { ClientError } from '../error';
 
 class MockClient implements AiClient {
@@ -33,6 +33,22 @@ class MockClient implements AiClient {
   async *sendConversationStream(_conversation: Conversation): AsyncGenerator<StreamChunk> {
     const response = await this.sendConversation(_conversation);
     yield { content: response, isComplete: true };
+  }
+
+  async sendPromptWithMetadata(prompt: string): Promise<AiResponse> {
+    return { content: await this.sendPrompt(prompt), metadata: { modelUsed: this.mockModel } };
+  }
+
+  async sendConversationWithMetadata(conversation: Conversation): Promise<AiResponse> {
+    return { content: await this.sendConversation(conversation), metadata: { modelUsed: this.mockModel } };
+  }
+
+  supportsStreaming(): boolean {
+    return true;
+  }
+
+  supportsConversations(): boolean {
+    return true;
   }
 
   name(): string {
@@ -145,6 +161,18 @@ describe('ChatDelta', () => {
         },
         async *sendConversationStream() {
           throw new Error('boom');
+        },
+        async sendPromptWithMetadata() {
+          throw new Error('boom');
+        },
+        async sendConversationWithMetadata() {
+          throw new Error('boom');
+        },
+        supportsStreaming() {
+          return false;
+        },
+        supportsConversations() {
+          return false;
         },
         name() {
           return 'bad';
