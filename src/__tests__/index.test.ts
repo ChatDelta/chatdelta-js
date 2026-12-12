@@ -1,5 +1,5 @@
 import { createClient, executeParallel, generateSummary, createConversation } from '../index';
-import { AiClient, ClientConfig, StreamChunk, Conversation } from '../types';
+import { AiClient, AiResponse, ClientConfig, StreamChunk, Conversation } from '../types';
 import { ClientError } from '../error';
 
 class MockClient implements AiClient {
@@ -35,6 +35,22 @@ class MockClient implements AiClient {
     yield { content: response, isComplete: true };
   }
 
+  async sendPromptWithMetadata(prompt: string): Promise<AiResponse> {
+    return { content: await this.sendPrompt(prompt), metadata: { modelUsed: this.mockModel } };
+  }
+
+  async sendConversationWithMetadata(conversation: Conversation): Promise<AiResponse> {
+    return { content: await this.sendConversation(conversation), metadata: { modelUsed: this.mockModel } };
+  }
+
+  supportsStreaming(): boolean {
+    return true;
+  }
+
+  supportsConversations(): boolean {
+    return true;
+  }
+
   name(): string {
     return this.mockName;
   }
@@ -54,23 +70,23 @@ describe('ChatDelta', () => {
     };
 
     it('should create OpenAI client', () => {
-      const client = createClient('openai', 'test-key', 'gpt-4', config);
+      const client = createClient('openai', 'test-key', 'gpt-6-luna', config);
       expect(client.name()).toBe('ChatGPT');
-      expect(client.model()).toBe('gpt-4');
+      expect(client.model()).toBe('gpt-6-luna');
     });
 
     it('should create client with default config', () => {
-      const client = createClient('openai', 'test-key', 'gpt-4');
+      const client = createClient('openai', 'test-key', 'gpt-6-luna');
       expect(client.name()).toBe('ChatGPT');
     });
 
     it('should create GPT client via alias', () => {
-      const client = createClient('gpt', 'test-key', 'gpt-4', config);
+      const client = createClient('gpt', 'test-key', 'gpt-6-luna', config);
       expect(client.name()).toBe('ChatGPT');
     });
 
     it('should create ChatGPT client via alias', () => {
-      const client = createClient('chatgpt', 'test-key', 'gpt-4', config);
+      const client = createClient('chatgpt', 'test-key', 'gpt-6-luna', config);
       expect(client.name()).toBe('ChatGPT');
     });
 
@@ -145,6 +161,18 @@ describe('ChatDelta', () => {
         },
         async *sendConversationStream() {
           throw new Error('boom');
+        },
+        async sendPromptWithMetadata() {
+          throw new Error('boom');
+        },
+        async sendConversationWithMetadata() {
+          throw new Error('boom');
+        },
+        supportsStreaming() {
+          return false;
+        },
+        supportsConversations() {
+          return false;
         },
         name() {
           return 'bad';

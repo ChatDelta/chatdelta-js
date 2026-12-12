@@ -28,7 +28,7 @@ The library targets modern Node runtimes (ES2020). Type declarations are bundled
 ```ts
 import { createClient, executeParallel, generateSummary } from 'chatdelta';
 
-const openai = createClient('openai', process.env.OPENAI_KEY!, 'gpt-4');
+const openai = createClient('openai', process.env.OPENAI_KEY!, 'gpt-6-luna');
 const gemini = createClient('gemini', process.env.GEMINI_KEY!, 'gemini-pro');
 
 async function run() {
@@ -44,7 +44,7 @@ async function run() {
 ```ts
 import { createClient, ChatSession } from 'chatdelta';
 
-const client = createClient('openai', process.env.OPENAI_KEY!, 'gpt-4');
+const client = createClient('openai', process.env.OPENAI_KEY!, 'gpt-6-luna');
 const session = ChatSession.withSystemMessage(client, 'You are a helpful assistant.');
 
 // Send messages with automatic history management
@@ -59,7 +59,7 @@ console.log('Latency:', responseWithMeta.metadata.latencyMs, 'ms');
 
 ### Response Metadata (NEW in v0.3.0)
 ```ts
-const client = createClient('openai', process.env.OPENAI_KEY!, 'gpt-4');
+const client = createClient('openai', process.env.OPENAI_KEY!, 'gpt-6-luna');
 
 // Get detailed metadata with responses
 const response = await client.sendPromptWithMetadata('Explain recursion');
@@ -81,7 +81,7 @@ const config = {
   baseUrl: 'https://your-azure-instance.openai.azure.com' // Custom endpoint support
 };
 
-const client = createClient('openai', process.env.OPENAI_KEY!, 'gpt-4', config);
+const client = createClient('openai', process.env.OPENAI_KEY!, 'gpt-6-luna', config);
 ```
 
 ### Performance Metrics (NEW in v0.3.0)

@@ -128,3 +128,26 @@ describe.each([
     });
   });
 });
+
+describe('ChatGpt request parameters', () => {
+  const okResponse = { data: { choices: [{ message: { content: 'ok' } }] } };
+  const cfg: ClientConfig = { timeout: 1, retries: 0, temperature: 0.7, topP: 0.9, maxTokens: 500 };
+
+  it('leaves sampling params out for reasoning models', async () => {
+    postMock.mockResolvedValueOnce(okResponse);
+    await new ChatGpt('key', 'gpt-6-luna', cfg).sendPrompt('hi');
+    const body = postMock.mock.calls[0][1];
+    expect(body.temperature).toBeUndefined();
+    expect(body.top_p).toBeUndefined();
+    expect(body.max_tokens).toBeUndefined();
+    expect(body.max_completion_tokens).toBe(500);
+  });
+
+  it('keeps sampling params for older models', async () => {
+    postMock.mockResolvedValueOnce(okResponse);
+    await new ChatGpt('key', 'gpt-4.1', cfg).sendPrompt('hi');
+    const body = postMock.mock.calls[0][1];
+    expect(body.temperature).toBe(0.7);
+    expect(body.top_p).toBe(0.9);
+  });
+});
