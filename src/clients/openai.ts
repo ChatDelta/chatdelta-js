@@ -11,7 +11,7 @@ interface OpenAIRequest {
   model: string;
   messages: OpenAIMessage[];
   temperature?: number;
-  max_tokens?: number;
+  max_completion_tokens?: number;
   top_p?: number;
   frequency_penalty?: number;
   presence_penalty?: number;
@@ -74,11 +74,7 @@ export class ChatGpt implements AiClient {
     const body: OpenAIRequest = {
       model: this.modelName,
       messages,
-      ...(this.config.temperature !== undefined && { temperature: this.config.temperature }),
-      ...(this.config.maxTokens !== undefined && { max_tokens: this.config.maxTokens }),
-      ...(this.config.topP !== undefined && { top_p: this.config.topP }),
-      ...(this.config.frequencyPenalty !== undefined && { frequency_penalty: this.config.frequencyPenalty }),
-      ...(this.config.presencePenalty !== undefined && { presence_penalty: this.config.presencePenalty }),
+      ...this.requestParams(),
     };
 
     let lastError: ClientError | null = null;
@@ -171,11 +167,7 @@ export class ChatGpt implements AiClient {
       model: this.modelName,
       messages,
       stream: true,
-      ...(this.config.temperature !== undefined && { temperature: this.config.temperature }),
-      ...(this.config.maxTokens !== undefined && { max_tokens: this.config.maxTokens }),
-      ...(this.config.topP !== undefined && { top_p: this.config.topP }),
-      ...(this.config.frequencyPenalty !== undefined && { frequency_penalty: this.config.frequencyPenalty }),
-      ...(this.config.presencePenalty !== undefined && { presence_penalty: this.config.presencePenalty }),
+      ...this.requestParams(),
     };
 
     try {
@@ -237,11 +229,7 @@ export class ChatGpt implements AiClient {
     const body: OpenAIRequest = {
       model: this.modelName,
       messages,
-      ...(this.config.temperature !== undefined && { temperature: this.config.temperature }),
-      ...(this.config.maxTokens !== undefined && { max_tokens: this.config.maxTokens }),
-      ...(this.config.topP !== undefined && { top_p: this.config.topP }),
-      ...(this.config.frequencyPenalty !== undefined && { frequency_penalty: this.config.frequencyPenalty }),
-      ...(this.config.presencePenalty !== undefined && { presence_penalty: this.config.presencePenalty }),
+      ...this.requestParams(),
     };
 
     let lastError: ClientError | null = null;
@@ -296,11 +284,7 @@ export class ChatGpt implements AiClient {
       model: this.modelName,
       messages,
       stream: true,
-      ...(this.config.temperature !== undefined && { temperature: this.config.temperature }),
-      ...(this.config.maxTokens !== undefined && { max_tokens: this.config.maxTokens }),
-      ...(this.config.topP !== undefined && { top_p: this.config.topP }),
-      ...(this.config.frequencyPenalty !== undefined && { frequency_penalty: this.config.frequencyPenalty }),
-      ...(this.config.presencePenalty !== undefined && { presence_penalty: this.config.presencePenalty }),
+      ...this.requestParams(),
     };
 
     try {
@@ -353,4 +337,25 @@ export class ChatGpt implements AiClient {
   private delay(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
+
+  /**
+   * Token limit and sampling parameters for a request. Reasoning models
+   * (GPT-5, GPT-6 and the o-series) reject temperature and top_p at their
+   * default reasoning effort, so those are left out for them.
+   */
+  private requestParams(): Partial<OpenAIRequest> {
+    const params: Partial<OpenAIRequest> = {};
+    if (this.config.maxTokens !== undefined) params.max_completion_tokens = this.config.maxTokens;
+    if (isReasoningModel(this.modelName)) return params;
+    if (this.config.temperature !== undefined) params.temperature = this.config.temperature;
+    if (this.config.topP !== undefined) params.top_p = this.config.topP;
+    if (this.config.frequencyPenalty !== undefined) params.frequency_penalty = this.config.frequencyPenalty;
+    if (this.config.presencePenalty !== undefined) params.presence_penalty = this.config.presencePenalty;
+    return params;
+  }
+}
+/** Whether a model is an OpenAI reasoning model (GPT-5, GPT-6 or the o-series). */
+export function isReasoningModel(model: string): boolean {
+  const m = model.toLowerCase();
+  return ['gpt-5', 'gpt-6', 'o1', 'o3', 'o4'].some((prefix) => m.startsWith(prefix));
 }
