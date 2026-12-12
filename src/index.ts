@@ -38,14 +38,14 @@ export {
  * 
  * @param {string} provider - The AI provider ('openai'|'gpt'|'chatgpt'|'google'|'gemini'|'anthropic'|'claude')
  * @param {string} apiKey - The API key for the provider
- * @param {string} model - The model name to use (e.g., 'gpt-4', 'claude-3-sonnet', 'gemini-pro')
+ * @param {string} model - The model name to use (e.g., 'gpt-6-luna', 'claude-3-sonnet', 'gemini-pro')
  * @param {Partial<ClientConfig>} [config={}] - Optional configuration overrides
  * @returns {AiClient} An AiClient instance for the specified provider
  * @throws {ClientError} If provider, apiKey, or model are invalid or unsupported
  * 
  * @example
  * ```typescript
- * const client = createClient('openai', process.env.OPENAI_KEY, 'gpt-4', {
+ * const client = createClient('openai', process.env.OPENAI_KEY, 'gpt-6-luna', {
  *   temperature: 0.7,
  *   maxTokens: 2048,
  *   retryStrategy: RetryStrategy.ExponentialWithJitter
@@ -101,7 +101,7 @@ export function createClient(
  * @example
  * ```typescript
  * const clients = [
- *   createClient('openai', key1, 'gpt-4'),
+ *   createClient('openai', key1, 'gpt-6-luna'),
  *   createClient('claude', key2, 'claude-3-sonnet')
  * ];
  * const results = await executeParallel(clients, 'Explain quantum computing');

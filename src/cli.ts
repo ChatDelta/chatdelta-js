@@ -30,7 +30,7 @@ interface CliOptions {
 }
 
 const defaultModels = {
-  openai: 'gpt-4o',
+  openai: 'gpt-6-luna',
   claude: 'claude-3-5-sonnet-20241022',
   gemini: 'gemini-1.5-pro-latest'
 };

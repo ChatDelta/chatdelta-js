@@ -54,23 +54,23 @@ describe('ChatDelta', () => {
     };
 
     it('should create OpenAI client', () => {
-      const client = createClient('openai', 'test-key', 'gpt-4', config);
+      const client = createClient('openai', 'test-key', 'gpt-6-luna', config);
       expect(client.name()).toBe('ChatGPT');
-      expect(client.model()).toBe('gpt-4');
+      expect(client.model()).toBe('gpt-6-luna');
     });
 
     it('should create client with default config', () => {
-      const client = createClient('openai', 'test-key', 'gpt-4');
+      const client = createClient('openai', 'test-key', 'gpt-6-luna');
       expect(client.name()).toBe('ChatGPT');
     });
 
     it('should create GPT client via alias', () => {
-      const client = createClient('gpt', 'test-key', 'gpt-4', config);
+      const client = createClient('gpt', 'test-key', 'gpt-6-luna', config);
       expect(client.name()).toBe('ChatGPT');
     });
 
     it('should create ChatGPT client via alias', () => {
-      const client = createClient('chatgpt', 'test-key', 'gpt-4', config);
+      const client = createClient('chatgpt', 'test-key', 'gpt-6-luna', config);
       expect(client.name()).toBe('ChatGPT');
     });
 
